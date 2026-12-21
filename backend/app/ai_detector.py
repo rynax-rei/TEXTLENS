@@ -148,7 +148,7 @@ def sentence_lexical_diversity(sentences: list[str]) -> float:
     """Mean per-sentence type-token ratio; complements document-level diversity."""
     ratios = []
     for sentence in sentences:
-        words = re.findall(r"\\b\\w+\\b", sentence.lower())
+        words = re.findall(r"\b\\w+\\b", sentence.lower())
         if words:
             ratios.append(len(set(words)) / len(words))
     return sum(ratios) / len(ratios) if ratios else 0.0
@@ -156,7 +156,7 @@ def sentence_lexical_diversity(sentences: list[str]) -> float:
 
 def ngram_repetition(text: str, n: int = 3) -> float:
     """Fraction of token n-grams that are repeats (0-1); ignores punctuation."""
-    words = re.findall(r"\\b\\w+\\b", text.lower())
+    words = re.findall(r"\b\\w+\\b", text.lower())
     if n < 1 or len(words) < n:
         return 0.0
     grams = [tuple(words[i:i + n]) for i in range(len(words) - n + 1)]
@@ -169,7 +169,7 @@ def sentence_starter_repetition(sentences: list[str]) -> float:
     """Share of sentences beginning with a repeated normalized starter token."""
     starters = []
     for sentence in sentences:
-        match = re.search(r"\\b[a-zA-Z]+\\b", sentence.lower())
+        match = re.search(r"\b[a-zA-Z]+\\b", sentence.lower())
         if match:
             starters.append(match.group(0))
     if len(starters) < 2:
