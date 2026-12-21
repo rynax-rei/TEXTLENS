@@ -119,3 +119,29 @@ def test_extract_enforces_upload_size_limit():
     )
     assert response.status_code == 413
     assert "15 MB" in response.json()["detail"]
+
+
+
+def test_ai_response_exposes_optional_classifier_diagnostics(monkeypatch):
+    monkeypatch.setattr(
+        "app.main.analyze_text",
+        lambda text: {
+            "ai_likelihood": 42.0,
+            "avg_perplexity": 72.0,
+            "burstiness": 11.0,
+            "sentence_scores": [72.0],
+            "sentences": ["Example analysis sentence."],
+            "word_count": 105,
+            "classifier_ai_score": 81.25,
+            "classifier_model": "example/detector",
+            "classifier_chunks": 2,
+            "classifier_note": "Raw classifier output; not calibrated.",
+            "warning": "Experimental scores only.",
+        },
+    )
+    response = client.post("/analyze/ai", json={"text": "Example text " * 105})
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["classifier_ai_score"] == 81.25
+    assert payload["classifier_model"] == "example/detector"
+    assert payload["classifier_chunks"] == 2
