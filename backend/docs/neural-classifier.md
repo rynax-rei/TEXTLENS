@@ -1,18 +1,23 @@
 # Neural AI-text classifier
 
-TextLens can optionally run a second, transformer-based sequence classifier in
-addition to its existing DistilGPT-2 perplexity and writing-pattern heuristic.
+TextLens now includes an opt-in-by-environment transformer classifier in addition
+to its existing DistilGPT-2 perplexity and writing-pattern heuristic. The default
+model is `rasbt/ai-text-detector-modernbert` (Apache-2.0), a roughly 0.1B-parameter
+English binary classifier with an 8,192-token context window. Its model card reports
+99.71% best validation accuracy on its own dataset; that is not an independent
+TextLens benchmark and must not be presented as TextLens accuracy.
 
 ## Enable locally
 
-1. Choose a Hugging Face sequence-classification model trained for human-vs-AI
-   text classification and review its model card, dataset, license, and intended
-   domain before using it.
-2. Set `TEXTLENS_AI_CLASSIFIER_MODEL=owner/model-name` in the backend environment.
-3. If the model uses generic class names, set
+1. The default model is `rasbt/ai-text-detector-modernbert`. It is downloaded and
+   cached on first analysis. Set `TEXTLENS_AI_CLASSIFIER_MODEL=off` to disable it.
+2. To test another Hugging Face sequence-classification model, set
+   `TEXTLENS_AI_CLASSIFIER_MODEL=owner/model-name` and review its model card,
+   dataset, license, labels, and intended domain first.
+3. If a replacement model uses generic class names, set
    `TEXTLENS_AI_CLASSIFIER_AI_LABEL_INDEX=1` (or the correct class index).
-4. Start the backend normally. Model weights are downloaded and cached on first
-   use; no model download happens when the setting is blank.
+4. Models publishing `detector-config.json` can supply `max_length`, `temperature`,
+   and `label_mapping.ai`; TextLens applies these values during inference.
 
 The classifier tokenizes long documents into overlapping windows, runs batched
 inference, and combines window probabilities weighted by token count. The API
