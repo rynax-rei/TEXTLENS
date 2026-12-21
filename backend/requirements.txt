@@ -1,7 +1,11 @@
+# Keep PyTorch CPU-only to avoid pulling CUDA libraries into serverless bundles.
+--index-url https://download.pytorch.org/whl/cpu
+--extra-index-url https://pypi.org/simple
+
 fastapi==0.111.0
 uvicorn[standard]==0.30.0
 transformers==4.41.0
-torch==2.3.0
+torch==2.3.0+cpu
 scikit-learn==1.5.0
 numpy==1.26.4
 pydantic==2.7.1
