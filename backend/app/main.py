@@ -56,7 +56,7 @@ def analyze_ai(req: AIDetectRequest):
     # turn those into clear client errors instead of response-model validation errors.
     if result.get("error"):
         message = str(result["error"])
-        status = 503 if "Could not load model" in message else 422
+        status = 503 if ("Could not load model" in message or "Could not load configured AI classifier" in message) else 422
         raise HTTPException(status_code=status, detail=message)
     return AIDetectResponse(**result)
 
