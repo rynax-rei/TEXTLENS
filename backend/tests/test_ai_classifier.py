@@ -26,3 +26,18 @@ def test_token_windows_cover_long_text_with_overlap():
 
 def test_token_windows_handle_empty_input():
     assert _token_windows([], window_size=4, overlap=1) == []
+
+
+
+def test_default_classifier_is_modernbert(monkeypatch):
+    monkeypatch.delenv("TEXTLENS_AI_CLASSIFIER_MODEL", raising=False)
+    from app.ai_classifier import configured_model_name
+
+    assert configured_model_name() == "rasbt/ai-text-detector-modernbert"
+
+
+def test_classifier_can_be_disabled(monkeypatch):
+    monkeypatch.setenv("TEXTLENS_AI_CLASSIFIER_MODEL", "off")
+    from app.ai_classifier import configured_model_name
+
+    assert configured_model_name() is None
