@@ -356,13 +356,13 @@ def analyze_text(text: str, config: ScoringConfig = DEFAULT_CONFIG) -> dict:
         "classifier_model": classifier_result["model"] if classifier_result else None,
         "classifier_chunks": classifier_result["chunks"] if classifier_result else None,
         "classifier_note": (
-            "Raw classifier output; not calibrated and not proof of authorship."
+            "Model score; not validated on TextLens target data and not proof of authorship."
             if classifier_result else
             "No neural classifier configured. Set TEXTLENS_AI_CLASSIFIER_MODEL to enable one."
         ),
         "warning": (
             "The heuristic score is unvalidated and is not a calibrated probability. "
-            "The optional classifier score is also uncalibrated. Neither is proof of "
+            "The classifier score has not been validated on TextLens target data. Neither is proof of "
             "AI or human authorship."
         ),
     }
