@@ -10,6 +10,10 @@ on:
       - "backend/**"
       - ".github/workflows/textlens-backend.yml"
 
+concurrency:
+  group: textlens-backend-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
