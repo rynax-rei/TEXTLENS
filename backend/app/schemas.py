@@ -19,6 +19,10 @@ class AIDetectResponse(BaseModel):
     sentence_length_burstiness: float | None = None
     lexical_diversity: float | None = None
     repetition_score: float | None = None
+    classifier_ai_score: float | None = None
+    classifier_model: str | None = None
+    classifier_chunks: int | None = None
+    classifier_note: str | None = None
     warning: str | None = None
 
 
