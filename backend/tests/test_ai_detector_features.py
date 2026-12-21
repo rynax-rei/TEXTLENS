@@ -44,3 +44,18 @@ def test_lexical_diversity_and_repetition_use_word_tokens():
     text = "Cats chase mice. Cats chase birds."
     assert lexical_diversity(text) == 5 / 6
     assert repetition_score(text) == 4 / 6
+
+
+
+def test_classifier_fields_are_optional_when_not_configured():
+    from app.schemas import AIDetectResponse
+
+    response = AIDetectResponse(
+        ai_likelihood=50.0,
+        avg_perplexity=80.0,
+        burstiness=10.0,
+        sentence_scores=[80.0],
+        sentences=["A sample sentence."],
+    )
+    assert response.classifier_ai_score is None
+    assert response.classifier_model is None
