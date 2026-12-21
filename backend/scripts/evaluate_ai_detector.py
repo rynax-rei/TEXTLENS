@@ -24,6 +24,7 @@ from sklearn.metrics import (
 )
 
 from app.ai_detector import analyze_text
+from app.ai_classifier import AIClassifierError, classify_ai_text
 
 
 def load_rows(path: Path) -> list[tuple[str, int]]:
@@ -57,9 +58,16 @@ def main() -> int:
     y_true, y_score = [], []
     skipped = 0
     for text, label in rows:
-        result = analyze_text(text)
-        score = result.get(args.score_column)
-        if result.get("error") or score is None:
+        try:
+            if args.score_column == "classifier_ai_score":
+                result = classify_ai_text(text)
+                score = result.get("ai_score") if result else None
+            else:
+                result = analyze_text(text)
+                score = result.get("ai_likelihood")
+        except AIClassifierError as exc:
+            parser.error(str(exc))
+        if (isinstance(result, dict) and result.get("error")) or score is None:
             skipped += 1
             continue
         y_true.append(label)
