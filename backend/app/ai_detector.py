@@ -142,6 +142,41 @@ def sentence_length_burstiness(sentences: list[str]) -> float:
     mean = sum(lengths) / len(lengths)
     variance = sum((x - mean) ** 2 for x in lengths) / len(lengths)
     return math.sqrt(variance)
+
+
+def sentence_lexical_diversity(sentences: list[str]) -> float:
+    """Mean per-sentence type-token ratio; complements document-level diversity."""
+    ratios = []
+    for sentence in sentences:
+        words = re.findall(r"\\b\\w+\\b", sentence.lower())
+        if words:
+            ratios.append(len(set(words)) / len(words))
+    return sum(ratios) / len(ratios) if ratios else 0.0
+
+
+def ngram_repetition(text: str, n: int = 3) -> float:
+    """Fraction of token n-grams that are repeats (0-1); ignores punctuation."""
+    words = re.findall(r"\\b\\w+\\b", text.lower())
+    if n < 1 or len(words) < n:
+        return 0.0
+    grams = [tuple(words[i:i + n]) for i in range(len(words) - n + 1)]
+    counts = Counter(grams)
+    repeated = sum(count - 1 for count in counts.values() if count > 1)
+    return repeated / len(grams)
+
+
+def sentence_starter_repetition(sentences: list[str]) -> float:
+    """Share of sentences beginning with a repeated normalized starter token."""
+    starters = []
+    for sentence in sentences:
+        match = re.search(r"\\b[a-zA-Z]+\\b", sentence.lower())
+        if match:
+            starters.append(match.group(0))
+    if len(starters) < 2:
+        return 0.0
+    counts = Counter(starters)
+    repeated = sum(count for count in counts.values() if count > 1)
+    return repeated / len(starters)
  
  
 def batch_sentence_perplexity(sentences: list[str]) -> list[float | None]:
@@ -273,6 +308,9 @@ def analyze_text(text: str, config: ScoringConfig = DEFAULT_CONFIG) -> dict:
     lex_div = lexical_diversity(text)
     repetition = repetition_score(text)
     length_burst = sentence_length_burstiness(sentences)
+    sentence_lex_div = sentence_lexical_diversity(sentences)
+    trigram_repetition = ngram_repetition(text, n=3)
+    starter_repetition = sentence_starter_repetition(sentences)
  
     perplexity_score = _scale(doc_perplexity, config.perplexity_floor)
     burstiness_score = _scale(burstiness, config.burstiness_floor)
@@ -297,7 +335,14 @@ def analyze_text(text: str, config: ScoringConfig = DEFAULT_CONFIG) -> dict:
         "burstiness": round(burstiness, 2),
         "sentence_length_burstiness": round(length_burst, 2),
         "lexical_diversity": round(lex_div, 3),
+        "sentence_lexical_diversity": round(sentence_lex_div, 3),
         "repetition_score": round(repetition, 3),
+        "trigram_repetition": round(trigram_repetition, 3),
+        "sentence_starter_repetition": round(starter_repetition, 3),
+        "diagnostic_note": (
+            "These additional style signals are descriptive diagnostics only; "
+            "they are not independently reliable indicators of AI authorship."
+        ),
         "sentence_scores": [
             round(s, 2) if s is not None else None for s in raw_scores
         ],
