@@ -5,18 +5,22 @@ heuristic score; it is not calibrated and must not be interpreted as proof.
 """
 from __future__ import annotations
 
+import json
 import logging
 import os
 from functools import lru_cache
+
+from huggingface_hub import hf_hub_download
 
 import torch
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 logger = logging.getLogger(__name__)
 _DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-_MAX_LENGTH = 512
+_DEFAULT_MODEL = "rasbt/ai-text-detector-modernbert"
+_DEFAULT_MAX_LENGTH = 512
 _CHUNK_OVERLAP = 64
-_BATCH_SIZE = 16
+_BATCH_SIZE = 1
 
 
 class AIClassifierError(RuntimeError):
@@ -24,8 +28,8 @@ class AIClassifierError(RuntimeError):
 
 
 def configured_model_name() -> str | None:
-    value = os.getenv("TEXTLENS_AI_CLASSIFIER_MODEL", "").strip()
-    return value or None
+    value = os.getenv("TEXTLENS_AI_CLASSIFIER_MODEL", _DEFAULT_MODEL).strip()
+    return None if value.lower() in {"", "off", "none", "disabled"} else value
 
 
 def resolve_ai_label_index(id2label: dict, override: str | None = None) -> int:
@@ -67,7 +71,18 @@ def _load_classifier(model_name: str):
         model = AutoModelForSequenceClassification.from_pretrained(model_name)
         model.to(_DEVICE)
         model.eval()
-        return tokenizer, model
+        metadata = {}
+        try:
+            metadata_path = hf_hub_download(
+                repo_id=model_name,
+                filename="detector-config.json",
+            )
+            with open(metadata_path, "r", encoding="utf-8") as handle:
+                metadata = json.load(handle)
+        except Exception:
+            # Generic sequence classifiers need not publish detector metadata.
+            logger.info("No detector-config.json found for %s; using model config defaults.", model_name)
+        return tokenizer, model, metadata
     except Exception as exc:  # noqa: BLE001 - wrap third-party model errors
         logger.exception("Unable to load configured AI classifier: %s", model_name)
         raise AIClassifierError(
@@ -91,15 +106,23 @@ def classify_ai_text(text: str) -> dict | None:
     if not model_name:
         return None
 
-    tokenizer, model = _load_classifier(model_name)
-    label_index = resolve_ai_label_index(
-        model.config.id2label,
-        os.getenv("TEXTLENS_AI_CLASSIFIER_AI_LABEL_INDEX"),
+    tokenizer, model, metadata = _load_classifier(model_name)
+    label_mapping = metadata.get("label_mapping", {})
+    configured_ai_index = label_mapping.get("ai")
+    label_index = (
+        int(configured_ai_index)
+        if configured_ai_index is not None
+        else resolve_ai_label_index(
+            model.config.id2label,
+            os.getenv("TEXTLENS_AI_CLASSIFIER_AI_LABEL_INDEX"),
+        )
     )
-    max_length = min(
-        int(getattr(tokenizer, "model_max_length", _MAX_LENGTH)),
-        _MAX_LENGTH,
-    )
+    tokenizer_limit = int(getattr(tokenizer, "model_max_length", _DEFAULT_MAX_LENGTH))
+    metadata_limit = int(metadata.get("max_length", tokenizer_limit))
+    max_length = min(tokenizer_limit, metadata_limit)
+    temperature = float(metadata.get("temperature", 1.0))
+    if temperature <= 0:
+        raise AIClassifierError("Classifier temperature must be greater than zero.")
     special_tokens = tokenizer.num_special_tokens_to_add(pair=False)
     window_size = max_length - special_tokens
     if window_size <= _CHUNK_OVERLAP:
@@ -127,7 +150,8 @@ def classify_ai_text(text: str) -> dict | None:
             ]
             batch = tokenizer.pad(features, padding=True, return_tensors="pt")
             batch = {key: value.to(_DEVICE) for key, value in batch.items()}
-            probabilities = torch.softmax(model(**batch).logits, dim=-1)[:, label_index]
+            logits = model(**batch).logits.float() / temperature
+            probabilities = torch.softmax(logits, dim=-1)[:, label_index]
             for window, probability in zip(batch_windows, probabilities):
                 weight = len(window)
                 weighted_score += float(probability.item()) * weight
