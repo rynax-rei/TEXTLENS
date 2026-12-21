@@ -153,7 +153,8 @@ def classify_ai_text(text: str) -> dict | None:
             logits = model(**batch).logits.float() / temperature
             probabilities = torch.softmax(logits, dim=-1)[:, label_index]
             for window, probability in zip(batch_windows, probabilities):
-                weight = len(window)
+                # Count overlap only once when averaging document-level evidence.
+                weight = len(window) if start == 0 else max(1, len(window) - _CHUNK_OVERLAP)
                 weighted_score += float(probability.item()) * weight
                 total_weight += weight
 
