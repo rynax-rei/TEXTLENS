@@ -12,6 +12,8 @@ from dataclasses import dataclass
  
 import torch
 from transformers import GPT2LMHeadModel, GPT2TokenizerFast
+
+from app.ai_classifier import AIClassifierError, classify_ai_text
  
 logger = logging.getLogger(__name__)
  
@@ -291,7 +293,8 @@ def analyze_text(text: str, config: ScoringConfig = DEFAULT_CONFIG) -> dict:
     try:
         raw_scores = batch_sentence_perplexity(sentences)
         doc_perplexity = document_perplexity(text)
-    except ModelLoadError as exc:
+        classifier_result = classify_ai_text(text)
+    except (ModelLoadError, AIClassifierError) as exc:
         return {"error": str(exc)}
  
     # Exclude sentences too short to score reliably from aggregate stats,
@@ -347,9 +350,20 @@ def analyze_text(text: str, config: ScoringConfig = DEFAULT_CONFIG) -> dict:
             round(s, 2) if s is not None else None for s in raw_scores
         ],
         "sentences": sentences,
+        "classifier_ai_score": (
+            round(classifier_result["ai_score"], 2) if classifier_result else None
+        ),
+        "classifier_model": classifier_result["model"] if classifier_result else None,
+        "classifier_chunks": classifier_result["chunks"] if classifier_result else None,
+        "classifier_note": (
+            "Raw classifier output; not calibrated and not proof of authorship."
+            if classifier_result else
+            "No neural classifier configured. Set TEXTLENS_AI_CLASSIFIER_MODEL to enable one."
+        ),
         "warning": (
-            "This unvalidated heuristic is not a calibrated probability and should not "
-            "be treated as proof of AI or human authorship."
+            "The heuristic score is unvalidated and is not a calibrated probability. "
+            "The optional classifier score is also uncalibrated. Neither is proof of "
+            "AI or human authorship."
         ),
     }
  
