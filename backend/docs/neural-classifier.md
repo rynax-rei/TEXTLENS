@@ -1,6 +1,6 @@
 # Neural AI-text classifier
 
-TextLens now includes an opt-in-by-environment transformer classifier in addition
+TextLens now includes a transformer classifier in addition
 to its existing DistilGPT-2 perplexity and writing-pattern heuristic. The default
 model is `rasbt/ai-text-detector-modernbert` (Apache-2.0), a roughly 0.1B-parameter
 English binary classifier with an 8,192-token context window. Its model card reports
@@ -22,9 +22,10 @@ TextLens benchmark and must not be presented as TextLens accuracy.
 The classifier tokenizes long documents into overlapping windows, runs batched
 inference, and combines window probabilities weighted by token count. The API
 returns `classifier_ai_score`, `classifier_model`, and `classifier_chunks`
-separately from `ai_likelihood`. These are raw, uncalibrated outputs. They are
-not averaged together because doing so without benchmark-derived calibration
-would create a misleading score.
+separately from `ai_likelihood`. These are model outputs; any calibration supplied by the source model has not
+been independently validated on TextLens target data. They are not averaged
+together because doing so without benchmark-derived calibration would create a
+misleading score.
 
 ## Benchmark before trusting it
 
