@@ -92,6 +92,13 @@ def test_similarity_handles_punctuation_only_text():
     assert response.json()["overlaps"] == []
 
 
+def test_natural_voice_revision_goal_is_accepted_by_schema():
+    from app.schemas import RevisionRequest
+
+    request = RevisionRequest(text="A draft to refine.", goal="natural")
+    assert request.goal == "natural"
+
+
 def test_revision_requires_server_side_api_key(monkeypatch):
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     response = client.post(
