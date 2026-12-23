@@ -2,8 +2,8 @@ import "./globals.css";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Proofline — Document analysis, made clearer",
-  description: "Upload your project, inspect writing signals, compare text overlap, and improve clarity with Proofline.",
+  title: "TextLens — Writing analysis workspace",
+  description: "Upload your project, inspect writing signals, compare text overlap, and improve clarity with TextLens.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
