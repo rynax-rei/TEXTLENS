@@ -1,7 +1,18 @@
 const raw = process.env.NEXT_PUBLIC_API_URL;
-const API_BASE = raw && raw.trim() ? raw.trim().replace(/\/$/, "") : "http://localhost:8000";
+const API_BASE = raw && raw.trim()
+  ? raw.trim().replace(/\/$/, "")
+  : process.env.NODE_ENV === "production"
+    ? ""
+    : "http://localhost:8000";
+
+function assertApiConfigured() {
+  if (!API_BASE) {
+    throw new Error("TEXTLENS API is not connected yet. Set NEXT_PUBLIC_API_URL to the deployed FastAPI backend URL in Vercel, then redeploy.");
+  }
+}
 
 async function apiFetch<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T> {
+  assertApiConfigured();
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 60_000);
   const activeSignal = signal ?? controller.signal;
@@ -37,6 +48,7 @@ export const checkSimilarity = (textA: string, textB: string, signal?: AbortSign
   apiFetch<SimilarityResponse>("/analyze/similarity", { text_a: textA, text_b: textB }, signal);
 
 export async function extractDocument(file: File): Promise<ExtractDocumentResponse> {
+  assertApiConfigured();
   const data = new FormData(); data.append("file", file);
   const controller = new AbortController(); const timeout = setTimeout(() => controller.abort(), 60_000);
   try {
