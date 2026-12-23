@@ -119,6 +119,7 @@ _REVISION_GUIDANCE = {
     "grammar": "Correct grammar, spelling, punctuation, and awkward phrasing with minimal edits. Preserve the author's voice.",
     "concise": "Make the text more concise by removing redundancy while preserving meaning, necessary detail, and important qualifications.",
     "academic": "Improve precision, structure, and an appropriate academic tone without making the writing needlessly complicated.",
+    "natural": "Make the writing sound more natural and specific to the author’s intended voice. Prefer concrete wording, varied but authentic sentence structure, and plain language where appropriate. Preserve the author’s meaning, expertise level, claims, citations, and personal voice. Do not add fabricated experiences or attempt to evade AI-writing detectors.",
 }
 
 
