@@ -20,7 +20,7 @@ _DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 _DEFAULT_MODEL = "rasbt/ai-text-detector-modernbert"
 _DEFAULT_MAX_LENGTH = 512
 _CHUNK_OVERLAP = 64
-_BATCH_SIZE = 1
+_BATCH_SIZE = max(1, min(8, int(os.getenv("TEXTLENS_AI_BATCH_SIZE", "4"))))
 
 
 class AIClassifierError(RuntimeError):
