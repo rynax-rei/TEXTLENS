@@ -50,7 +50,7 @@ class DocumentExtractionResponse(BaseModel):
 
 class RevisionRequest(BaseModel):
     text: str = Field(min_length=1, max_length=50000)
-    goal: Literal["clarity", "grammar", "concise", "academic"] = "clarity"
+    goal: Literal["clarity", "grammar", "concise", "academic", "natural"] = "clarity"
 
 
 class RevisionResponse(BaseModel):
