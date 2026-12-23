@@ -28,6 +28,13 @@ def test_token_windows_handle_empty_input():
     assert _token_windows([], window_size=4, overlap=1) == []
 
 
+def test_token_windows_cover_each_token_without_gaps():
+    tokens = list(range(37))
+    windows = _token_windows(tokens, window_size=9, overlap=3)
+    reconstructed = windows[0] + [token for window in windows[1:] for token in window[3:]]
+    assert reconstructed == tokens
+
+
 
 def test_default_classifier_is_modernbert(monkeypatch):
     monkeypatch.delenv("TEXTLENS_AI_CLASSIFIER_MODEL", raising=False)
