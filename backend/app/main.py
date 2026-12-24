@@ -120,6 +120,7 @@ _REVISION_GUIDANCE = {
     "concise": "Make the text more concise by removing redundancy while preserving meaning, necessary detail, and important qualifications.",
     "academic": "Improve precision, structure, and an appropriate academic tone without making the writing needlessly complicated.",
     "natural": "Make the writing sound more natural and specific to the author’s intended voice. Prefer concrete wording, varied but authentic sentence structure, and plain language where appropriate. Preserve the author’s meaning, expertise level, claims, citations, and personal voice. Do not add fabricated experiences or attempt to evade AI-writing detectors.",
+    "humanize": "Humanize the draft as a careful voice editor: remove stiff, generic, repetitive, overly formal phrasing; improve transitions; vary sentence rhythm naturally; use direct and concrete language; retain the author’s likely register and vocabulary level. Keep every factual claim, nuance, technical detail, citation, quote, and paragraph purpose intact. Do not add personal anecdotes, errors, fabricated specifics, or detector-evasion tricks.",
 }
 
 
@@ -140,7 +141,10 @@ async def revise_writing(req: RevisionRequest):
         "Do not invent facts, sources, quotations, data, or references. If a claim or citation appears unsupported, "
         "leave it intact and mention it in a short note instead of fabricating support. Preserve proper nouns and code. "
         "Do not attempt to manipulate or evade AI-writing or plagiarism detectors. Do not add a claim that text is human-written. "
-        "Return exactly two sections: REVISED TEXT followed by NOTES. Keep notes brief."
+        "Return exactly two sections: REVISED TEXT followed by NOTES. Keep notes brief. " 
+        "For the humanize goal, use a two-pass editorial workflow: first rewrite faithfully, then perform a separate polish pass " 
+        "for natural cadence, specificity, and reduced formulaic wording. The second pass must not change facts, meaning, " 
+        "citations, or the author’s intent. Do not optimize against AI detectors."
     )
     user_message = f"Editorial goal: {_REVISION_GUIDANCE[req.goal]}\n\nText to revise:\n---\n{req.text}\n---"
     payload = {
@@ -153,19 +157,41 @@ async def revise_writing(req: RevisionRequest):
         "max_tokens": 7000,
     }
 
-    try:
-        async with httpx.AsyncClient(timeout=httpx.Timeout(75.0, connect=10.0)) as client:
-            response = await client.post(
-                f"{base_url}/chat/completions",
-                headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-                json=payload,
-            )
+    async def request_revision(messages: list[dict], client: httpx.AsyncClient) -> str:
+        request_payload = {**payload, "messages": messages}
+        response = await client.post(
+            f"{base_url}/chat/completions",
+            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+            json=request_payload,
+        )
         if response.status_code >= 400:
             # Don't echo provider bodies into logs or responses; they may contain operational detail.
             raise HTTPException(status_code=502, detail="The configured AI provider rejected the revision request. Check the model and API settings.")
         content = response.json()["choices"][0]["message"]["content"]
         if not isinstance(content, str) or not content.strip():
             raise HTTPException(status_code=502, detail="The AI provider returned an empty revision.")
+        return content.strip()
+
+    try:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(75.0, connect=10.0)) as client:
+            content = await request_revision(payload["messages"], client)
+            if req.goal == "humanize":
+                first_pass = content
+                second_pass_messages = [
+                    {"role": "system", "content": (
+                        "You are a second-pass human voice editor. Polish the supplied draft so it reads naturally, "
+                        "with authentic sentence rhythm, clear transitions, concrete language, and less formulaic phrasing. "
+                        "Keep the original text's facts, claims, technical detail, citations, quotations, meaning, and intent. "
+                        "Do not invent anecdotes or details, add deliberate mistakes, or attempt AI-detector evasion. "
+                        "Return exactly REVISED TEXT and NOTES."
+                    )},
+                    {"role": "user", "content": (
+                        "Original source (authoritative for meaning and facts):\n---\n" + req.text +
+                        "\n---\nFirst-pass revision to polish (do not blindly trust any additions):\n---\n" + first_pass +
+                        "\n---\nMake the final revision faithful to the original."
+                    )},
+                ]
+                content = await request_revision(second_pass_messages, client)
     except HTTPException:
         raise
     except httpx.TimeoutException as exc:
