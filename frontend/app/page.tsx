@@ -61,7 +61,7 @@ export default function Home() {
       setSimilarityResult(null);
       setEditedText("");
       setRevisionNotes("");
-      setNotice(`Imported ${file.name} · ${extracted.word_count.toLocaleString()} words`);
+      setNotice(`Imported ${file.name} · ${extracted.word_count.toLocaleString()} words. The full extracted text will be analyzed when you run the check.`);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not read this file. Check that the API is running.");
     } finally {
@@ -143,7 +143,7 @@ export default function Home() {
 
       <section id="workspace" className="workspace-wrap">
         <div className="workspace-heading">
-          <div><div className="section-kicker">YOUR WORKSPACE</div><h2>Start with a document</h2><p>Upload a project or paste your text to get started.</p></div>
+          <div><div className="section-kicker">YOUR WORKSPACE</div><h2>Start with a document</h2><p>Upload a document to analyze its extracted text, or paste text to review it.</p></div>
           <span className="free-pill">NO ACCOUNT</span>
         </div>
 
@@ -176,7 +176,7 @@ export default function Home() {
             ) : (
               <aside className="side-info">
                 <div className="side-info-top"><span className="sparkle">✳</span><span>WHAT YOU’LL GET</span></div>
-                <div className="feature-row"><span className="feature-number">01</span><div><strong>Writing signals</strong><p>A probabilistic AI-likelihood estimate, with sentence-level signals.</p></div></div>
+                <div className="feature-row"><span className="feature-number">01</span><div><strong>Writing signals</strong><p>A document-wide experimental score, classifier output, and sentence-level signals.</p></div></div>
                 <div className="feature-row"><span className="feature-number">02</span><div><strong>Text overlap</strong><p>Compare against a source you provide to find exact phrase matches.</p></div></div>
                 <div className="feature-row"><span className="feature-number">03</span><div><strong>AI revision</strong><p>Improve clarity, grammar, structure, or concision while keeping your meaning.</p></div></div>
                 <div className="side-note"><span>ⓘ</span><p>AI detection is not proof of authorship. Scores can be wrong, including for human-written work.</p></div>
