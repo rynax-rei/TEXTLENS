@@ -21,6 +21,7 @@ from sklearn.metrics import (
     precision_score,
     recall_score,
     roc_auc_score,
+    brier_score_loss,
 )
 
 from app.ai_detector import analyze_text
@@ -42,6 +43,28 @@ def load_rows(path: Path) -> list[tuple[str, int]]:
                 continue
             rows.append((text, 1 if label == "ai" else 0))
     return rows
+
+
+
+
+def expected_calibration_error(y_true: list[int], scores: list[float], bins: int = 10) -> float:
+    """Compute equal-width expected calibration error for 0-100 AI scores."""
+    normalized = [max(0.0, min(1.0, score / 100.0)) for score in scores]
+    total = len(y_true)
+    error = 0.0
+    for index in range(bins):
+        lower = index / bins
+        upper = (index + 1) / bins
+        members = [
+            (label, score)
+            for label, score in zip(y_true, normalized)
+            if lower <= score < upper or (index == bins - 1 and score == 1.0)
+        ]
+        if members:
+            confidence = sum(score for _, score in members) / len(members)
+            observed = sum(label for label, _ in members) / len(members)
+            error += len(members) / total * abs(confidence - observed)
+    return error
 
 
 def main() -> int:
@@ -91,6 +114,8 @@ def main() -> int:
         "f1_ai": f1_score(y_true, y_pred, zero_division=0),
         "false_positive_rate": fp / (fp + tn) if fp + tn else 0.0,
         "roc_auc": roc_auc_score(y_true, y_score),
+        "brier_score": brier_score_loss(y_true, [max(0.0, min(1.0, score / 100.0)) for score in y_score]),
+        "expected_calibration_error_10_bins": expected_calibration_error(y_true, y_score),
         "confusion_matrix": {"true_human": int(tn), "false_ai": int(fp), "missed_ai": int(fn), "true_ai": int(tp)},
     }
     print(json.dumps(report, indent=2))
