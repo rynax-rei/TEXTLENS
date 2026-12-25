@@ -13,7 +13,7 @@ from dataclasses import dataclass
 import torch
 from transformers import GPT2LMHeadModel, GPT2TokenizerFast
 
-from app.ai_classifier import AIClassifierError, classify_ai_text
+from app.ai_classifier import AIClassifierError, classify_ai_sentences, classify_ai_text
  
 logger = logging.getLogger(__name__)
  
@@ -293,7 +293,7 @@ def analyze_text(text: str, config: ScoringConfig = DEFAULT_CONFIG) -> dict:
     try:
         raw_scores = batch_sentence_perplexity(sentences)
         doc_perplexity = document_perplexity(text)
-        classifier_result = classify_ai_text(text)
+        classifier_result = classify_ai_text(text)\n        sentence_classifier_scores = classify_ai_sentences(sentences)
     except (ModelLoadError, AIClassifierError) as exc:
         return {"error": str(exc)}
  
@@ -354,7 +354,7 @@ def analyze_text(text: str, config: ScoringConfig = DEFAULT_CONFIG) -> dict:
             round(classifier_result["ai_score"], 2) if classifier_result else None
         ),
         "classifier_model": classifier_result["model"] if classifier_result else None,
-        "classifier_chunks": classifier_result["chunks"] if classifier_result else None,
+        "classifier_chunks": classifier_result["chunks"] if classifier_result else None,\n        "sentence_classifier_scores": (\n            [round(score, 2) for score in sentence_classifier_scores]\n            if sentence_classifier_scores is not None else None\n        ),
         "classifier_note": (
             "Model score; not validated on TextLens target data and not proof of authorship."
             if classifier_result else
