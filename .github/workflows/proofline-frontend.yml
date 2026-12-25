@@ -1,4 +1,4 @@
-name: Proofline frontend checks
+name: TextLens frontend checks
 
 on:
   push:
