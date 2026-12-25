@@ -129,7 +129,7 @@ export default function Home() {
   return (
     <main className="min-h-screen">
       <nav className="topbar">
-        <a className="brand" href={`${BASE_PATH}/`} aria-label="TextLens home"><span className="brand-mark">P</span><span>textlens<span className="brand-dot">.</span></span></a>
+        <a className="brand" href={`${BASE_PATH}/`} aria-label="TextLens home"><span className="brand-mark">T</span><span>textlens<span className="brand-dot">.</span></span></a>
         <div className="nav-links"><a href="#workspace">Workspace</a><a href="#how-it-works">How it works</a><a href="https://github.com/rynax-rei/TEXTLENS" target="_blank" rel="noreferrer">Open source ↗</a></div>
         <span className="privacy-pill"><span className="privacy-dot" /> No account needed</span>
       </nav>
