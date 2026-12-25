@@ -76,7 +76,7 @@ export default function Home() {
 
   async function handleCheck() {
     if (mode === "review" && wordCount < 100) {
-      setError("Add at least 100 words for the current AI-likelihood analysis. You can still compare shorter text in Compare.");
+      setError("Add at least 100 words for the AI score checker. You can still compare shorter texts in Compare.");
       return;
     }
     setLoading(true);
@@ -137,31 +137,31 @@ export default function Home() {
       <section className="hero">
         <div className="hero-eyebrow"><span className="eyebrow-line" /> DOCUMENT INTELLIGENCE, SIMPLIFIED</div>
         <h1>Your work.<br /><span>Understood.</span></h1>
-        <p className="hero-copy">Review writing signals, spot text overlap, and strengthen your draft — all in one calm, focused workspace.</p>
+        <p className="hero-copy">Check an experimental AI-writing score, inspect classifier signals, compare text, and strengthen your draft — all in one focused workspace.</p>
         <div className="hero-points"><span><i>✓</i> PDF & DOCX ready</span><span><i>✓</i> Transparent analysis</span><span><i>✓</i> No account required</span></div>
       </section>
 
       <section id="workspace" className="workspace-wrap">
         <div className="workspace-heading">
-          <div><div className="section-kicker">YOUR WORKSPACE</div><h2>Start with a document</h2><p>Upload a document to analyze its extracted text, or paste text to review it.</p></div>
+          <div><div className="section-kicker">YOUR WORKSPACE</div><h2>Check your text for AI-writing signals</h2><p>Paste at least 100 words or upload a document to get an AI score estimate and signal breakdown.</p></div>
           <span className="free-pill">NO ACCOUNT</span>
         </div>
 
         <div className="workspace-card">
           <div className="mode-tabs" role="tablist" aria-label="Analysis mode">
-            <button role="tab" aria-selected={mode === "review"} className={mode === "review" ? "mode-tab active" : "mode-tab"} onClick={() => { setMode("review"); setError(null); setAIResult(null); setSimilarityResult(null); }}><span className="tab-icon">◉</span> Writing review</button>
+            <button role="tab" aria-selected={mode === "review"} className={mode === "review" ? "mode-tab active" : "mode-tab"} onClick={() => { setMode("review"); setError(null); setAIResult(null); setSimilarityResult(null); }}><span className="tab-icon">◉</span> AI Score Checker</button>
             <button role="tab" aria-selected={mode === "compare"} className={mode === "compare" ? "mode-tab active" : "mode-tab"} onClick={() => { setMode("compare"); setError(null); setAIResult(null); setSimilarityResult(null); }}><span className="tab-icon">≋</span> Compare texts</button>
           </div>
 
           <div className="upload-grid">
             <div className="upload-column">
-              <div className="field-heading"><label htmlFor="main-text">{mode === "review" ? "Document to review" : "Original text"}</label><span>{wordCount.toLocaleString()} words</span></div>
+              <div className="field-heading"><label htmlFor="main-text">{mode === "review" ? "Text for AI score check" : "Original text"}</label><span>{wordCount.toLocaleString()} words</span></div>
               <div className="dropzone" onDragOver={(e) => e.preventDefault()} onDrop={onDrop}>
                 <input id="main-file" className="sr-only" type="file" accept=".pdf,.docx,.txt,.md" onChange={(e: ChangeEvent<HTMLInputElement>) => void readFile(e.target.files?.[0])} />
                 <label htmlFor="main-file" className="upload-prompt"><span className="upload-icon"><FileIcon /></span><span className="upload-title">{extracting ? "Reading document…" : "Drop your file here"}</span><span className="upload-subtitle">or <u>browse files</u></span><span className="file-types">PDF · DOCX · TXT · MD <b>·</b> Up to 15 MB</span></label>
               </div>
               {fileName && <div className="file-chip"><span className="file-chip-icon">↳</span><span className="file-chip-name">{fileName}</span><button aria-label="Remove uploaded file" onClick={() => { setFileName(""); setTextA(""); setAIResult(null); setSimilarityResult(null); setEditedText(""); setRevisionNotes(""); setRevisionError(null); }}>×</button></div>}
-              <textarea id="main-text" className="document-textarea" value={textA} onChange={(e) => { setTextA(e.target.value); setFileName(""); setAIResult(null); setSimilarityResult(null); setEditedText(""); setRevisionNotes(""); setRevisionError(null); }} placeholder="Or paste your project text here…" spellCheck />
+              <textarea id="main-text" className="document-textarea" value={textA} onChange={(e) => { setTextA(e.target.value); setFileName(""); setAIResult(null); setSimilarityResult(null); setEditedText(""); setRevisionNotes(""); setRevisionError(null); }} placeholder="Paste your text here (minimum 100 words for AI score checking)…" spellCheck />
               <div className="editor-footer"><span>Text is sent to the configured server when you run a check.</span><button className="text-button" onClick={() => { setTextA(""); setFileName(""); setAIResult(null); setSimilarityResult(null); setEditedText(""); setRevisionNotes(""); setError(null); }}>Clear text</button></div>
             </div>
 
@@ -176,7 +176,7 @@ export default function Home() {
             ) : (
               <aside className="side-info">
                 <div className="side-info-top"><span className="sparkle">✳</span><span>WHAT YOU’LL GET</span></div>
-                <div className="feature-row"><span className="feature-number">01</span><div><strong>Writing signals</strong><p>A document-wide experimental score, classifier output, and sentence-level signals.</p></div></div>
+                <div className="feature-row"><span className="feature-number">01</span><div><strong>AI score checker</strong><p>Get a document-wide AI-writing estimate, classifier score, and sentence-level signals.</p></div></div>
                 <div className="feature-row"><span className="feature-number">02</span><div><strong>Text overlap</strong><p>Compare against a source you provide to find exact phrase matches.</p></div></div>
                 <div className="feature-row"><span className="feature-number">03</span><div><strong>AI revision</strong><p>Improve clarity, grammar, structure, or concision while keeping your meaning.</p></div></div>
                 <div className="side-note"><span>ⓘ</span><p>AI detection is not proof of authorship. Scores can be wrong, including for human-written work.</p></div>
@@ -186,7 +186,7 @@ export default function Home() {
 
           {error && <div className="notice error-notice" role="alert"><span>!</span>{error}</div>}
           {notice && <div className="notice success-notice" role="status"><span>✓</span>{notice}</div>}
-          <div className="run-row"><div className="secure-caption"><span>⌑</span> No account required <b>·</b> No saved history</div><button className="primary-button" disabled={loading || extracting || !textA.trim() || (mode === "compare" && !textB.trim())} onClick={() => void handleCheck()}>{loading ? <><span className="spinner" /> Analyzing…</> : mode === "review" ? <>Analyze document <span>→</span></> : <>Compare texts <span>→</span></>}</button></div>
+          <div className="run-row"><div className="secure-caption"><span>⌑</span> No account required <b>·</b> No saved history</div><button className="primary-button" disabled={loading || extracting || !textA.trim() || (mode === "compare" && !textB.trim())} onClick={() => void handleCheck()}>{loading ? <><span className="spinner" /> Analyzing…</> : mode === "review" ? <>Check AI score <span>→</span></> : <>Compare texts <span>→</span></>}</button></div>
         </div>
 
         {(aiResult || similarityResult) && <section className="results-card"><div className="results-title"><div><div className="section-kicker">ANALYSIS REPORT</div><h2>Your results</h2></div><span className="report-status">Analysis complete</span></div><ResultsPanel aiResult={aiResult} similarityResult={similarityResult} /></section>}
