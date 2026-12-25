@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: textlens-api
+    name: proofline-api
     runtime: python
     rootDir: backend
     buildCommand: pip install --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple -r requirements.txt
