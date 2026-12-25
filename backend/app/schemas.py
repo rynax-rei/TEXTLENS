@@ -21,7 +21,8 @@ class AIDetectResponse(BaseModel):
     repetition_score: float | None = None
     classifier_ai_score: float | None = None
     classifier_model: str | None = None
-    classifier_chunks: int | None = None\n    sentence_classifier_scores: list[float] | None = None
+    classifier_chunks: int | None = None
+    sentence_classifier_scores: list[float] | None = None
     classifier_note: str | None = None
     warning: str | None = None
 
