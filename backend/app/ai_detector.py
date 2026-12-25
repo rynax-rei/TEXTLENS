@@ -267,7 +267,7 @@ def analyze_text(text: str, config: ScoringConfig = DEFAULT_CONFIG) -> dict:
  
     if word_count < MIN_WORDS:
         return {
-            "error": "Text too short for reliable analysis",
+            "error": f"Text too short for reliable analysis; at least {MIN_WORDS} words are required.",
             "word_count": word_count,
             "minimum_required": MIN_WORDS,
         }
