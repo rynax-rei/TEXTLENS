@@ -100,6 +100,62 @@ def _token_windows(token_ids: list[int], window_size: int, overlap: int) -> list
     return windows
 
 
+
+def _window_coverage_weights(windows: list[list[int]], overlap: int) -> list[int]:
+    """Assign each token to one window so overlap is not double-counted."""
+    if overlap < 0:
+        raise ValueError("Overlap cannot be negative.")
+    if not windows:
+        return []
+    weights = [len(windows[0])]
+    for window in windows[1:]:
+        weights.append(max(1, len(window) - overlap))
+    return weights
+
+
+def classify_ai_sentences(sentences: list[str]) -> list[float] | None:
+    """Return independent per-sentence AI-class scores (percent), if enabled."""
+    model_name = configured_model_name()
+    if not model_name:
+        return None
+    if not sentences:
+        return []
+
+    tokenizer, model, metadata = _load_classifier(model_name)
+    label_mapping = metadata.get("label_mapping", {})
+    configured_ai_index = label_mapping.get("ai")
+    label_index = (
+        int(configured_ai_index)
+        if configured_ai_index is not None
+        else resolve_ai_label_index(
+            model.config.id2label,
+            os.getenv("TEXTLENS_AI_CLASSIFIER_AI_LABEL_INDEX"),
+        )
+    )
+    tokenizer_limit = int(getattr(tokenizer, "model_max_length", _DEFAULT_MAX_LENGTH))
+    max_length = min(int(metadata.get("max_length", tokenizer_limit)), tokenizer_limit)
+    temperature = float(metadata.get("temperature", 1.0))
+    if temperature <= 0:
+        raise AIClassifierError("Classifier temperature must be greater than zero.")
+
+    scores: list[float] = []
+    with torch.inference_mode():
+        for start in range(0, len(sentences), _BATCH_SIZE):
+            batch_text = sentences[start:start + _BATCH_SIZE]
+            encoded = tokenizer(
+                batch_text,
+                padding=True,
+                truncation=True,
+                max_length=max_length,
+                return_tensors="pt",
+            )
+            encoded = {key: value.to(_DEVICE) for key, value in encoded.items()}
+            logits = model(**encoded).logits.float() / temperature
+            probabilities = torch.softmax(logits, dim=-1)[:, label_index]
+            scores.extend(float(value.item()) * 100.0 for value in probabilities)
+    return scores
+
+
 def classify_ai_text(text: str) -> dict | None:
     """Score overlapping document windows with an optional sequence classifier."""
     model_name = configured_model_name()
@@ -135,6 +191,7 @@ def classify_ai_text(text: str) -> dict | None:
 
     weighted_score = 0.0
     total_weight = 0
+    coverage_weights = _window_coverage_weights(windows, min(_CHUNK_OVERLAP, window_size - 1))
     with torch.inference_mode():
         for start in range(0, len(windows), _BATCH_SIZE):
             batch_windows = windows[start:start + _BATCH_SIZE]
@@ -152,9 +209,9 @@ def classify_ai_text(text: str) -> dict | None:
             batch = {key: value.to(_DEVICE) for key, value in batch.items()}
             logits = model(**batch).logits.float() / temperature
             probabilities = torch.softmax(logits, dim=-1)[:, label_index]
-            for window, probability in zip(batch_windows, probabilities):
+            batch_weights = coverage_weights[start:start + len(batch_windows)]
+            for window, probability, weight in zip(batch_windows, probabilities, batch_weights):
                 # Count overlap only once when averaging document-level evidence.
-                weight = len(window) if start == 0 else max(1, len(window) - _CHUNK_OVERLAP)
                 weighted_score += float(probability.item()) * weight
                 total_weight += weight
 
