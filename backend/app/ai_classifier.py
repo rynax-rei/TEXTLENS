@@ -96,7 +96,13 @@ def _token_windows(token_ids: list[int], window_size: int, overlap: int) -> list
     if not token_ids:
         return []
     stride = window_size - overlap
-    windows = [token_ids[start:start + window_size] for start in range(0, len(token_ids), stride)]
+    windows: list[list[int]] = []
+    start = 0
+    while start < len(token_ids):
+        windows.append(token_ids[start:start + window_size])
+        if start + window_size >= len(token_ids):
+            break
+        start += stride
     return windows
 
 
