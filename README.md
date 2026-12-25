@@ -46,7 +46,7 @@ For optional revision, configure backend environment variables `OPENAI_API_KEY`,
 - **Frontend:** deploy the `frontend` directory as a Next.js project on Vercel.
 - **Backend:** deploy the FastAPI service using the root `render.yaml` Blueprint on Render.
 - Set Vercel's `NEXT_PUBLIC_API_URL` to the public FastAPI service origin (no trailing slash), then redeploy the frontend.
-- Set backend `PROOFLINE_CORS_ORIGINS` to the exact Vercel frontend origin.
+- Set backend `TEXTLENS_CORS_ORIGINS` to the exact Vercel frontend origin.
 - Set `OPENAI_API_KEY` on the backend only if enabling AI revision.
 
 A Vercel frontend deployment by itself does not deploy the API. In production, if `NEXT_PUBLIC_API_URL` is absent, the app now displays an explicit API configuration error rather than attempting to call a visitor's localhost.
