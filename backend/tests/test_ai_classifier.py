@@ -1,4 +1,4 @@
-from app.ai_classifier import AIClassifierError, _token_windows, resolve_ai_label_index
+from app.ai_classifier import AIClassifierError, _token_windows, _window_coverage_weights, resolve_ai_label_index
 
 
 def test_ai_label_index_uses_semantic_model_labels():
@@ -48,3 +48,22 @@ def test_classifier_can_be_disabled(monkeypatch):
     from app.ai_classifier import configured_model_name
 
     assert configured_model_name() is None
+
+
+
+def test_window_coverage_weights_count_overlapping_tokens_once():
+    windows = _token_windows(list(range(10)), window_size=4, overlap=1)
+    weights = _window_coverage_weights(windows, overlap=1)
+    assert weights == [4, 3, 3]
+    assert sum(weights) == 10
+
+
+def test_window_coverage_weights_handle_short_final_chunk():
+    windows = _token_windows(list(range(11)), window_size=4, overlap=1)
+    weights = _window_coverage_weights(windows, overlap=1)
+    assert weights == [4, 3, 3, 1]
+    assert sum(weights) == 11
+
+
+def test_window_coverage_weights_empty_input():
+    assert _window_coverage_weights([], overlap=1) == []
