@@ -35,7 +35,7 @@ export interface AIDetectResponse {
   sentence_scores: Array<number | null>; sentences: string[];
   confidence?: number; word_count?: number; document_perplexity?: number;
   classifier_ai_score?: number | null; classifier_model?: string | null;
-  classifier_chunks?: number | null; classifier_note?: string | null;
+  classifier_chunks?: number | null; classifier_note?: string | null;\n  sentence_classifier_scores?: Array<number> | null;
   sentence_length_burstiness?: number; lexical_diversity?: number;
   repetition_score?: number; warning?: string;
 }
