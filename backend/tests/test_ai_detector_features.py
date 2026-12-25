@@ -42,7 +42,7 @@ def test_ngram_repetition_counts_repeated_trigrams():
 
 def test_lexical_diversity_and_repetition_use_word_tokens():
     text = "Cats chase mice. Cats chase birds."
-    assert lexical_diversity(text) == 5 / 6
+    assert lexical_diversity(text) == 4 / 6
     assert repetition_score(text) == 4 / 6
 
 
