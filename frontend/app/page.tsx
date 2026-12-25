@@ -150,7 +150,7 @@ export default function Home() {
         <div className="workspace-card">
           <div className="mode-tabs" role="tablist" aria-label="Analysis mode">
             <button role="tab" aria-selected={mode === "review"} className={mode === "review" ? "mode-tab active" : "mode-tab"} onClick={() => { setMode("review"); setError(null); setAIResult(null); setSimilarityResult(null); }}><span className="tab-icon">◉</span> AI Score Checker</button>
-            <button role="tab" aria-selected={mode === "humanize"} className={mode === "humanize" ? "mode-tab active" : "mode-tab"} onClick={() => { setMode("humanize"); setError(null); setAIResult(null); setSimilarityResult(null); }}><span className="tab-icon">✳</span> AI Humanizer</button>\n            <button role="tab" aria-selected={mode === "compare"} className={mode === "compare" ? "mode-tab active" : "mode-tab"} onClick={() => { setMode("compare"); setError(null); setAIResult(null); setSimilarityResult(null); }}><span className="tab-icon">≋</span> Compare texts</button>
+            <button role="tab" aria-selected={mode === "humanize"} className={mode === "humanize" ? "mode-tab active" : "mode-tab"} onClick={() => { setMode("humanize"); setRevisionGoal("humanize"); setError(null); setAIResult(null); setSimilarityResult(null); }}><span className="tab-icon">✳</span> AI Humanizer</button>\n            <button role="tab" aria-selected={mode === "compare"} className={mode === "compare" ? "mode-tab active" : "mode-tab"} onClick={() => { setMode("compare"); setError(null); setAIResult(null); setSimilarityResult(null); }}><span className="tab-icon">≋</span> Compare texts</button>
           </div>
 
           <div className="upload-grid">
