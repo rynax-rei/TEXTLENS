@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: proofline-api
+    name: textlens-api
     runtime: python
     rootDir: backend
     buildCommand: pip install --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple -r requirements.txt
@@ -9,7 +9,7 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.9
-      - key: PROOFLINE_CORS_ORIGINS
+      - key: TEXTLENS_CORS_ORIGINS
         sync: false
       - key: OPENAI_API_KEY
         sync: false
