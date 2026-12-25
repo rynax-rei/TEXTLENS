@@ -36,7 +36,7 @@ jobs:
         env:
           GITHUB_PAGES: "true"
           NEXT_PUBLIC_BASE_PATH: /textlens
-          NEXT_PUBLIC_API_URL: ${{ vars.TEXTLENS_API_URL }}
+          NEXT_PUBLIC_API_URL: ${{ vars.TEXTLENS_API_URL || vars.PROOFLINE_API_URL }}
         run: npm run build
       - name: Configure Pages
         uses: actions/configure-pages@v5
