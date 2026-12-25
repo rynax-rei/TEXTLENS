@@ -1,11 +1,11 @@
-name: Deploy Proofline frontend to GitHub Pages
+name: Deploy TextLens frontend to GitHub Pages
 
 on:
   push:
     branches: [main]
     paths:
       - "frontend/**"
-      - ".github/workflows/proofline-pages.yml"
+      - ".github/workflows/textlens-pages.yml"
   workflow_dispatch:
 
 permissions:
@@ -14,7 +14,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: proofline-pages
+  group: textlens-pages
   cancel-in-progress: true
 
 jobs:
@@ -36,7 +36,7 @@ jobs:
         env:
           GITHUB_PAGES: "true"
           NEXT_PUBLIC_BASE_PATH: /textlens
-          NEXT_PUBLIC_API_URL: ${{ vars.PROOFLINE_API_URL }}
+          NEXT_PUBLIC_API_URL: ${{ vars.TEXTLENS_API_URL }}
         run: npm run build
       - name: Configure Pages
         uses: actions/configure-pages@v5
