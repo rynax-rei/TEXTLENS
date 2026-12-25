@@ -11,7 +11,7 @@ import {
 } from "@/lib/api";
 import ResultsPanel from "@/components/ResultsPanel";
 
-type Mode = "review" | "compare";
+type Mode = "review" | "humanize" | "compare";
 type RevisionGoal = "clarity" | "grammar" | "concise" | "academic" | "natural" | "humanize";
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
@@ -143,14 +143,14 @@ export default function Home() {
 
       <section id="workspace" className="workspace-wrap">
         <div className="workspace-heading">
-          <div><div className="section-kicker">YOUR WORKSPACE</div><h2>Check your text for AI-writing signals</h2><p>Paste at least 100 words or upload a document to get an AI score estimate and signal breakdown.</p></div>
+          <div><div className="section-kicker">YOUR WORKSPACE</div><h2>{mode === "review" ? "Check your text for AI-writing signals" : mode === "humanize" ? "Give your writing a more natural voice" : "Compare two versions of your text"}</h2><p>{mode === "review" ? "Paste at least 100 words or upload a document to get an AI score estimate and signal breakdown." : mode === "humanize" ? "Rewrite for a more natural voice while keeping your meaning, facts, and citations intact." : "Compare two texts you provide and inspect phrase overlap."}</p></div>
           <span className="free-pill">NO ACCOUNT</span>
         </div>
 
         <div className="workspace-card">
           <div className="mode-tabs" role="tablist" aria-label="Analysis mode">
             <button role="tab" aria-selected={mode === "review"} className={mode === "review" ? "mode-tab active" : "mode-tab"} onClick={() => { setMode("review"); setError(null); setAIResult(null); setSimilarityResult(null); }}><span className="tab-icon">◉</span> AI Score Checker</button>
-            <button role="tab" aria-selected={mode === "compare"} className={mode === "compare" ? "mode-tab active" : "mode-tab"} onClick={() => { setMode("compare"); setError(null); setAIResult(null); setSimilarityResult(null); }}><span className="tab-icon">≋</span> Compare texts</button>
+            <button role="tab" aria-selected={mode === "humanize"} className={mode === "humanize" ? "mode-tab active" : "mode-tab"} onClick={() => { setMode("humanize"); setError(null); setAIResult(null); setSimilarityResult(null); }}><span className="tab-icon">✳</span> AI Humanizer</button>\n            <button role="tab" aria-selected={mode === "compare"} className={mode === "compare" ? "mode-tab active" : "mode-tab"} onClick={() => { setMode("compare"); setError(null); setAIResult(null); setSimilarityResult(null); }}><span className="tab-icon">≋</span> Compare texts</button>
           </div>
 
           <div className="upload-grid">
@@ -161,7 +161,7 @@ export default function Home() {
                 <label htmlFor="main-file" className="upload-prompt"><span className="upload-icon"><FileIcon /></span><span className="upload-title">{extracting ? "Reading document…" : "Drop your file here"}</span><span className="upload-subtitle">or <u>browse files</u></span><span className="file-types">PDF · DOCX · TXT · MD <b>·</b> Up to 15 MB</span></label>
               </div>
               {fileName && <div className="file-chip"><span className="file-chip-icon">↳</span><span className="file-chip-name">{fileName}</span><button aria-label="Remove uploaded file" onClick={() => { setFileName(""); setTextA(""); setAIResult(null); setSimilarityResult(null); setEditedText(""); setRevisionNotes(""); setRevisionError(null); }}>×</button></div>}
-              <textarea id="main-text" className="document-textarea" value={textA} onChange={(e) => { setTextA(e.target.value); setFileName(""); setAIResult(null); setSimilarityResult(null); setEditedText(""); setRevisionNotes(""); setRevisionError(null); }} placeholder="Paste your text here (minimum 100 words for AI score checking)…" spellCheck />
+              <textarea id="main-text" className="document-textarea" value={textA} onChange={(e) => { setTextA(e.target.value); setFileName(""); setAIResult(null); setSimilarityResult(null); setEditedText(""); setRevisionNotes(""); setRevisionError(null); }} placeholder={mode === "humanize" ? "Paste the draft you want to humanize…" : "Paste your text here (minimum 100 words for AI score checking)…"} spellCheck />
               <div className="editor-footer"><span>Text is sent to the configured server when you run a check.</span><button className="text-button" onClick={() => { setTextA(""); setFileName(""); setAIResult(null); setSimilarityResult(null); setEditedText(""); setRevisionNotes(""); setError(null); }}>Clear text</button></div>
             </div>
 
@@ -186,7 +186,7 @@ export default function Home() {
 
           {error && <div className="notice error-notice" role="alert"><span>!</span>{error}</div>}
           {notice && <div className="notice success-notice" role="status"><span>✓</span>{notice}</div>}
-          <div className="run-row"><div className="secure-caption"><span>⌑</span> No account required <b>·</b> No saved history</div><button className="primary-button" disabled={loading || extracting || !textA.trim() || (mode === "compare" && !textB.trim())} onClick={() => void handleCheck()}>{loading ? <><span className="spinner" /> Analyzing…</> : mode === "review" ? <>Check AI score <span>→</span></> : <>Compare texts <span>→</span></>}</button></div>
+          <div className="run-row"><div className="secure-caption"><span>⌑</span> No account required <b>·</b> No saved history</div><button className="primary-button" disabled={loading || extracting || reviseLoading || !textA.trim() || (mode === "compare" && !textB.trim())} onClick={() => mode === "humanize" ? void handleRevise() : void handleCheck()}>{loading || reviseLoading ? <><span className="spinner" /> {mode === "humanize" ? "Humanizing…" : "Analyzing…"}</> : mode === "review" ? <>Check AI score <span>→</span></> : mode === "humanize" ? <>Humanize my text <span>✳</span></> : <>Compare texts <span>→</span></>}</button></div>
         </div>
 
         {(aiResult || similarityResult) && <section className="results-card"><div className="results-title"><div><div className="section-kicker">ANALYSIS REPORT</div><h2>Your results</h2></div><span className="report-status">Analysis complete</span></div><ResultsPanel aiResult={aiResult} similarityResult={similarityResult} /></section>}
