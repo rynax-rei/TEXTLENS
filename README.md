@@ -13,6 +13,7 @@ TEXTLENS is an experimental writing-analysis workspace built with Next.js and Fa
 - Pairwise TF-IDF similarity and exact phrase overlap
 - PDF, DOCX, TXT, and Markdown extraction (15 MB upload cap; scanned PDFs need OCR)
 - Optional OpenAI-compatible writing revision endpoint with clarity, grammar, concise, academic, and natural-voice goals
+- **New:** labeled-dataset evaluation CLI reporting accuracy, balanced accuracy, AI precision/recall/F1, ROC-AUC, Brier score, and confusion matrix
 
 ## Local setup
 
@@ -41,6 +42,23 @@ Open http://localhost:3000. The local frontend defaults to the API at http://loc
 
 For optional revision, configure backend environment variables `OPENAI_API_KEY`, `OPENAI_MODEL` (default `gpt-4o-mini`), and `OPENAI_BASE_URL` (default `https://api.openai.com/v1`). Never expose provider keys through `NEXT_PUBLIC_*` variables.
 
+## Benchmark evaluation
+
+The repository now contains an evaluation script and runbook:
+
+- Script: `backend/scripts/evaluate_detector.py`
+- Guide: `backend/docs/benchmark-workflow.md`
+- Tests: `backend/tests/test_evaluation_pipeline.py`
+
+Use a labeled CSV split from a reviewed dataset such as [RAID](https://github.com/liamdugan/raid). From `backend/`:
+
+```bash
+python scripts/evaluate_detector.py --csv data/raid_sample.csv --limit 100 --output reports/smoke.json
+python scripts/evaluate_detector.py --csv data/raid_test.csv --output reports/raid-test.json
+```
+
+Default fields are `generation` (text) and `model` (label); custom fields can be passed with `--text-column` and `--label-column`. Use `--human-label` when your dataset's human class is not identified by the script's common human markers. Dataset files are not committed to this repository. This evaluates the configured classifier; it does not train or fine-tune it. Keep final test data untouched while choosing models and thresholds.
+
 ## Deployment
 
 - **Frontend:** deploy the `frontend` directory as a Next.js project on Vercel.
@@ -61,7 +79,7 @@ A Vercel frontend deployment by itself does not deploy the API. In production, i
 
 ## Validation and limitations
 
-The detector has not been independently benchmarked on a held-out TEXTLENS dataset. Do not advertise accuracy or use its score as sole evidence in academic, employment, or other consequential decisions. Proper calibration requires a licensed, representative dataset, source/author-separated splits, held-out metrics, and explicit false-positive analysis. See `backend/docs/ai-detection-evaluation.md` and `backend/docs/neural-classifier.md`.
+The detector has not been independently benchmarked on a held-out TEXTLENS dataset. Do not advertise accuracy or use its score as sole evidence in academic, employment, or other consequential decisions. Proper calibration requires a licensed, representative dataset, source/author-separated splits, held-out metrics, and explicit false-positive analysis. See `backend/docs/ai-detection-evaluation.md`, `backend/docs/neural-classifier.md`, and `backend/docs/benchmark-workflow.md`.
 
 The similarity engine is pairwise TF-IDF—not web-wide plagiarism detection. This release has no OCR, account system, or persistent document history.
 
