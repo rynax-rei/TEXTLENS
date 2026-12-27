@@ -13,7 +13,7 @@ TEXTLENS is an experimental writing-analysis workspace built with Next.js and Fa
 - Pairwise TF-IDF similarity and exact phrase overlap
 - PDF, DOCX, TXT, and Markdown extraction (15 MB upload cap; scanned PDFs need OCR)
 - Optional OpenAI-compatible writing revision endpoint with clarity, grammar, concise, academic, and natural-voice goals
-- **New:** labeled-dataset evaluation CLI reporting accuracy, balanced accuracy, AI precision/recall/F1, ROC-AUC, Brier score, and confusion matrix
+- **New:** labeled-dataset evaluation CLI reporting accuracy, balanced accuracy, AI precision/recall/F1, human specificity, false-positive rate, ROC-AUC, Brier score, score distribution, and confusion matrix
 
 ## Local setup
 
