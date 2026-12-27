@@ -1,6 +1,6 @@
 # TextLens detector benchmark workflow
 
-TextLens includes a reproducible evaluation script for the configured neural classifier. It computes accuracy, balanced accuracy, AI precision/recall/F1, ROC-AUC, Brier score, and a confusion matrix from labeled CSV rows.
+TextLens includes a reproducible evaluation script for the configured neural classifier. It computes accuracy, balanced accuracy, AI precision/recall/F1, human specificity, false-positive rate, ROC-AUC, Brier score, score distribution, and a confusion matrix from labeled CSV rows. The evaluator validates thresholds, labels, and model outputs before writing a report.
 
 ## Dataset
 
@@ -23,7 +23,7 @@ python scripts/evaluate_detector.py --csv data/raid_test.csv --output reports/ra
 python scripts/evaluate_detector.py --csv data/custom.csv --human-label human-written
 ```
 
-The output report is JSON and contains the model identifier, sample count, threshold, metrics, and confusion matrix. The script scores rows sequentially using TextLens's current document classifier; this is deliberately simple and may take substantial time on a large split.
+The output report is JSON and contains the model identifier, sample count, threshold, metrics, human false-positive diagnostics, score distribution, and confusion matrix. It creates the output directory if needed. The script scores rows sequentially using TextLens's current document classifier; this is deliberately simple and may take substantial time on a large split.
 
 ## Evaluation protocol
 
